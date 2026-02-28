@@ -1,17 +1,16 @@
 import sqlite3
 from transformers import pipeline
 import sched, time
-import pymysql.cursors
+import sys
+sys.path.insert(0, '.')
+from data.src.db import get_connection
 
 
 s = sched.scheduler(time.time, time.sleep)
 
 
 def check_tags():
-    conn = pymysql.connect(user='bigocb', password='Lscooter11',
-                           host='mysql.cldevlab.shop',
-                           database='advgame_01',
-                           cursorclass=pymysql.cursors.DictCursor)
+    conn = get_connection()
     cur = conn.cursor()
 
     cur.execute("select sample from tasks where type = 2 and sample is not null")
@@ -27,10 +26,7 @@ def check_tags():
 
 
 def get_existing_tags():
-    conn = pymysql.connect(user='bigocb', password='Lscooter11',
-                           host='mysql.cldevlab.shop',
-                           database='advgame_01',
-                           cursorclass=pymysql.cursors.DictCursor)
+    conn = get_connection()
     cur = conn.cursor()
 
     results = cur.execute(
@@ -48,10 +44,7 @@ def get_existing_tags():
 
 
 def tagging(tag=None):
-    conn = pymysql.connect(user='bigocb', password='Lscooter11',
-                           host='mysql.cldevlab.shop',
-                           database='advgame_01',
-                           cursorclass=pymysql.cursors.DictCursor)
+    conn = get_connection()
     cur = conn.cursor()
     if tag == 'reprocess' or not tag:
         existing_tags = get_existing_tags()

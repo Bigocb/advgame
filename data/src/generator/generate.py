@@ -2,7 +2,9 @@ import random
 import sqlite3
 import sched, time
 from transformers import pipeline, set_seed
-import pymysql.cursors
+import sys
+sys.path.insert(0, '.')
+from data.src.db import get_connection
 
 
 s = sched.scheduler(time.time, time.sleep)
@@ -22,10 +24,7 @@ def random_exclude(range_start, range_end, excludes):
 
 
 def check_entries():
-    cnx = pymysql.connect(user='bigocb', password='Lscooter11',
-                          host='mysql.cldevlab.shop',
-                          database='advgame_01',
-                          cursorclass=pymysql.cursors.DictCursor)
+    cnx = get_connection()
     cursor2 = cnx.cursor()
     cursor2.execute("select sample, seed_count, id from tasks where type = 1")
     rows = cursor2.fetchone()
@@ -41,10 +40,7 @@ def check_entries():
 
 
 def generate(sample, seed_cnt, id):
-    cnx = pymysql.connect(user='bigocb', password='Lscooter11',
-                          host='mysql.cldevlab.shop',
-                          database='advgame_01',
-                          cursorclass=pymysql.cursors.DictCursor)
+    cnx = get_connection()
     cursor3 = cnx.cursor()
     models = ['huggingtweets/alice_lbl-lotrbookquotes-theprincess_lbl'
         ,'huggingtweets/alice_lbl-lotrbookquotes']

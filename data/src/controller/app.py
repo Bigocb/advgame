@@ -3,11 +3,11 @@ import json
 import cryptography
 from flask import Flask, request
 from flask_cors import CORS, cross_origin
-import pymysql.cursors
 import sys
 # adding Folder_2/subfolder to the system path
 sys.path.insert(0, '.')
 from data.src.metrics.db import mets as metmain
+from data.src.db import get_connection
 
 app = Flask('controller')
 
@@ -21,10 +21,7 @@ def main():
 @app.route('/generate', methods=['POST'])
 @cross_origin()
 def generate_text():
-    cnx = pymysql.connect(user='bigocb', password='Lscooter11',
-                          host='mysql.cldevlab.shop',
-                          database='advgame_01',
-                          cursorclass=pymysql.cursors.DictCursor)
+    cnx = get_connection()
     cursor2 = cnx.cursor()
     req = request.json
     print(req)
@@ -41,10 +38,7 @@ def generate_text():
 @app.route('/tag', methods=['POST'])
 @cross_origin()
 def generate_tags():
-    cnx = pymysql.connect(user='bigocb', password='Lscooter11',
-                          host='mysql.cldevlab.shop',
-                          database='advgame_01',
-                          cursorclass=pymysql.cursors.DictCursor)
+    cnx = get_connection()
     cursor2 = cnx.cursor()
     req = request.json
     tag = req["tag"]
@@ -66,10 +60,7 @@ def generate_metrics():
 @app.route('/process', methods=['GET'])
 @cross_origin()
 def generate_entry():
-    cnx = pymysql.connect(user='bigocb', password='Lscooter11',
-                          host='mysql.cldevlab.shop',
-                          database='advgame_01',
-                          cursorclass=pymysql.cursors.DictCursor)
+    cnx = get_connection()
     cursor2 = cnx.cursor()
     results = cursor2.execute(f'select seed, sample, text, summary, id from raw_data where remove = 0')
     rows = cursor2.fetchone()
@@ -81,10 +72,7 @@ def generate_entry():
 @app.route('/entries', methods=['GET'])
 @cross_origin()
 def get_entries():
-    cnx = pymysql.connect(user='bigocb', password='Lscooter11',
-                          host='mysql.cldevlab.shop',
-                          database='advgame_01',
-                          cursorclass=pymysql.cursors.DictCursor)
+    cnx = get_connection()
     cursor2 = cnx.cursor()
     results = cursor2.execute(f'select seed, sample, text, id from raw_data where keep = 0 and remove = 1 and edited = 0')
     rows = cursor2.fetchall()
@@ -96,10 +84,7 @@ def get_entries():
 @app.route('/delete', methods=['POST'])
 @cross_origin()
 def delete():
-    cnx = pymysql.connect(user='bigocb', password='Lscooter11',
-                          host='mysql.cldevlab.shop',
-                          database='advgame_01',
-                          cursorclass=pymysql.cursors.DictCursor)
+    cnx = get_connection()
     req = request.json
     idx = req["id"]["id"]
     cursor2 = cnx.cursor()
@@ -113,10 +98,7 @@ def delete():
 @app.route('/keep', methods=['POST'])
 @cross_origin()
 def keep_entry():
-    cnx = pymysql.connect(user='bigocb', password='Lscooter11',
-                          host='mysql.cldevlab.shop',
-                          database='advgame_01',
-                          cursorclass=pymysql.cursors.DictCursor)
+    cnx = get_connection()
     cursor2 = cnx.cursor()
 
     req = request.json
@@ -138,10 +120,7 @@ def keep_entry():
 @app.route('/edit', methods=['POST'])
 @cross_origin()
 def update_entry():
-    cnx = pymysql.connect(user='bigocb', password='Lscooter11',
-                          host='mysql.cldevlab.shop',
-                          database='advgame_01',
-                          cursorclass=pymysql.cursors.DictCursor)
+    cnx = get_connection()
     cursor2 = cnx.cursor()
     req = request.json
     text = req["text"]

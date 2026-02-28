@@ -1,12 +1,11 @@
-import pymysql.cursors
+import sys
+sys.path.insert(0, '.')
+from data.src.db import get_connection
 
 
 # from transformers import pipeline, set_seed, AutoTokenizer, AutoModelForCausalLM
 def process(sample):
-    conn = pymysql.connect(user='bigocb', password='Lscooter11',
-                           host='mysql.cldevlab.shop',
-                           database='advgame_01',
-                           cursorclass=pymysql.cursors.DictCursor)
+    conn = get_connection()
     cur = conn.cursor()
     # sample = "you open the door and see"
     results = cur.execute(f'select seed, sample, text, summary, id from raw_data where remove = 0 and sample = "{sample}"')
